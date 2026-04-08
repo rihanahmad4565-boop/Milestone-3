@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Milestone 3 App</title>
+</head>
+<body>
+
+  <h1>Dynamic App 🚀</h1>
+
+  <!-- 🔍 SEARCH -->
+  <input type="text" id="search" placeholder="Search...">
+
+  <!-- 🎯 FILTER -->
+  <button onclick="filterData('All')">All</button>
+  <button onclick="filterData('Fruit')">Fruits</button>
+  <button onclick="filterData('Vegetable')">Vegetables</button>
+
+  <!-- 🔃 SORT -->
+  <button onclick="sortData('low')">Price Low → High</button>
+  <button onclick="sortData('high')">Price High → Low</button>
+
+  <!-- 🌙 DARK MODE -->
+  <button onclick="toggleTheme()">Toggle Dark Mode</button>
+
+  <!-- 📦 DATA DISPLAY -->
+  <div id="container"></div>
+
+  <script>
+    const data = [
+      { id: 1, name: "Apple", category: "Fruit", price: 100, liked: false },
+      { id: 2, name: "Carrot", category: "Vegetable", price: 50, liked: false },
+      { id: 3, name: "Banana", category: "Fruit", price: 30, liked: false },
+      { id: 4, name: "Tomato", category: "Vegetable", price: 40, liked: false }
+    ];
+
+    let searchText = "";
+    let category = "All";
+    let sortOrder = "";
+    let dark = false;
+
+    const container = document.getElementById("container");
+
+    // 🔍 SEARCH
+    document.getElementById("search").addEventListener("input", (e) => {
+      searchText = e.target.value;
+      render();
+    });
+
+    // 🎯 FILTER
+    function filterData(cat) {
+      category = cat;
+      render();
+    }
+
+    // 🔃 SORT
+    function sortData(order) {
+      sortOrder = order;
+      render();
+    }
+
+    // 🌙 DARK MODE
+    function toggleTheme() {
+      dark = !dark;
+      document.body.style.background = dark ? "#111" : "#fff";
+      document.body.style.color = dark ? "#fff" : "#000";
+    }
+
+    // ❤️ LIKE BUTTON
+    function toggleLike(id) {
+      const updated = data.map(item =>
+        item.id === id ? { ...item, liked: !item.liked } : item
+      );
+
+      data.length = 0;
+      data.push(...updated);
+
+      render();
+    }
+
+    // 🚀 MAIN RENDER FUNCTION (ONLY ARRAY METHODS)
+    function render() {
+      const result = data
+        .filter(item =>
+          item.name.toLowerCase().includes(searchText.toLowerCase())
+        )
+        .filter(item =>
+          category === "All" ? true : item.category === category
+        )
+        .sort((a, b) => {
+          if (sortOrder === "low") return a.price - b.price;
+          if (sortOrder === "high") return b.price - a.price;
+          return 0;
+        });
+
+      container.innerHTML = result
+        .map(item => `
+          <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+            <h3>${item.name}</h3>
+            <p>Category: ${item.category}</p>
+            <p>Price: ₹${item.price}</p>
+            <button onclick="toggleLike(${item.id})">
+              ${item.liked ? "❤️ Liked" : "🤍 Like"}
+            </button>
+          </div>
+        `)
+        .join("");
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
